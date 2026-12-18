@@ -6,15 +6,11 @@ alias gc="git commit -m"
 alias ga="git add"
 alias gp="git push"
 alias gpu="git pull"
-alias ls="eza --icons --git -a -s modified -r"
+alias ls="eza --git -a -s modified -r"
 if [[ -o interactive ]]; then
     alias cd="z"
 fi
 alias f="fortune"
-alias uvi="uv venv && source .venv/bin/activate && uv pip install -r ~/base-uv.txt"
-alias uva="source .venv/bin/activate"
-alias cc="claude --dangerously-skip-permissions"
-alias occ="cd ~/Documents/Obsidian/ && cc"
 
 export STARSHIP_CONFIG=~/.dotfiles/starship/starship.toml
 eval "$(starship init zsh)"
@@ -26,6 +22,13 @@ eval "$(zoxide init zsh)"
 unset ZSH_AUTOSUGGEST_USE_ASYNC 
 ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#928374,bold,underline"
 
-# RUBY
-eval "$(rbenv init - zsh)"
+autoload -Uz compinit && compinit
+eval "$(uv generate-shell-completion zsh)"
+eval "$(uvx --generate-shell-completion zsh)"
 
+uvnew() {
+  uv init --no-package "$@" || return
+  # if a project name was given, move into the new folder
+  [ -n "$1" ] && [ -d "$1" ] && cd "$1"
+  uv add -r ~/.dotfiles/uv_defaults.txt
+}
